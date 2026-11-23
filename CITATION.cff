@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use this software or dataset, please cite the accompanying manuscript."
+title: "Positivity-Preserving Exponential Integrators and Low-Rank Factor Updates for Coupled Lyapunov Matrix Differential Equations"
+type: software
+version: 1.0.0
+date-released: 2026-11-23
+license: MIT
+repository-code: "https://github.com/continuezoz/clmde-exponential-midpoint"
+authors:
+  - family-names: Zhang
+    given-names: Ze
+    email: zezhang@hit.edu.cn
+    affiliation: "Center for Control Theory and Guidance Technology, Harbin Institute of Technology, Harbin 150001, China"
+keywords:
+  - coupled Lyapunov equations
+  - exponential integrators
+  - positivity preservation
+  - field of values
+  - Strang splitting
+  - low-rank approximation

@@ -1,0 +1,2 @@
+nx,m,N,n_candidates,T,h,total_cpu_euler,total_cpu_midpoint,mean_err_euler,mean_err_midpoint,max_rank_euler,max_rank_midpoint,best_cost,worst_cost,best_midpoint,best_euler,rank_order_exact_match,top1_match,best_global_ref_cost,best_midpoint_vs_global_ref_diff,single_global_time_tol1e4,single_global_tol1e4_diff
+25,625,3,30,0.5,0.025,35.0059032,103.3698461,0.000163112119008211,1.62737498380962e-06,14,32,0.109143327463838,0.221065908466979,aggressive-04,aggressive-04,1,1,0.109143784084869,4.56621030653359e-07,51.72385,5.68989300120393e-16

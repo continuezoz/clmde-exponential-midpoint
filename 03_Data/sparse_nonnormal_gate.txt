@@ -1,0 +1,12 @@
+Overall generic sparse nonnormal gate: FAIL
+calibration selected lowrank/global <=8e-5: PASS (lowrank error=6.58e-05, global error=1.51e-07)
+expected-case completeness: PASS (reported=12/12; missing=0)
+shared high-reference accuracy <=1e-4 and low/global error ratio <=3: FAIL (shared=4, low/global ratios=[0.4398,2.937,1.106,119.7])
+primary condition has completed shared sizes: PASS (m=200,500)
+large lowrank step-refinement diagnostic finite and <=1e-4: PASS (m=[1000,2000], diagnostics=[5.385e-05,5.388e-05])
+rank/m<=.05 for primary m>=500: FAIL (m=[500,1000,2000], rank/m=[0.074,0.037,0.0185])
+any measured CPU crossover global/lowrank>1: PASS (global/lowrank=[3.595,18.01])
+all shared primary cases cross global/lowrank>1: PASS (global/lowrank=[3.595,18.01])
+expmv rows/statuses reported honestly: PASS (m200=completed, m500=timeout)
+completed/noncompleted timing discipline: PASS (statuses=1, completed timings=1, noncompleted NaN timings=1)
+reference/error kinds consistent: PASS (small=1, large=1, noncompleted=1)

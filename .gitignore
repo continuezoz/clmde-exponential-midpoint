@@ -1,0 +1,8 @@
+# Generated figure output directory created by plotting scripts
+01_Paper/
+
+# MATLAB backups and OS metadata
+*.asv
+*.m~
+.DS_Store
+Thumbs.db

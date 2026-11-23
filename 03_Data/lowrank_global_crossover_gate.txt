@@ -1,0 +1,9 @@
+Overall structured-diffusion gate: PASS
+>=4 finite low-rank WP points: PASS (count=6)
+>=4 finite global WP points: PASS (count=5)
+per-method measured WP error spans >=3 decades: PASS (low-rank=5.108, global Arnoldi=3.970 decades; expmv/full-rank excluded)
+accuracy-matched within factor 3 at shared sizes: PASS (both relative errors <= 1.0e-04; low/global ratios=[1.121,2.647]; measured sizes m=100,200)
+measured CPU crossover at shared sizes: PASS
+rank/m<=.05 for m>=500: PASS
+Secondary diagnostic (not included in overall) - time advantage widens across shared sizes: PASS
+Secondary diagnostic (not included in overall) - projected Arnoldi/factor proxy ratio >=10 at shared sizes: PASS

@@ -1,0 +1,2 @@
+m,N,T,global_internal_tolerance,global_arnoldi_dimension,cpu_median,cpu_minimum,cpu_maximum,relative_error,matvecs,accepted_steps,rejected_steps,lowrank_midpoint_time,lowrank_relative_error,global_to_lowrank_time_ratio,meets_1e4_target,notes
+200,3,0.2,1e-05,30,69.5166,65.5385,70.4405,0.0002749929,2580,32,11,0.7915523,4.92442452472887e-05,87.8231293118597,false,Measured via solve_matrixfree_expm_action with time_call_samples(...,3) against solve_diffusion_spectral_reference; fails 1e-4 target so 1e-6 is required at m=200

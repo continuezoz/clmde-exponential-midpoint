@@ -1,0 +1,11 @@
+MATLAB version: 26.2.0.3386108 (R2026b)
+Computer: PCWIN64
+Operating system: Microsoft Windows 11
+System model: ROG Zephyrus G16 GU605MV_GU605MV
+CPU: Intel(R) Core(TM) Ultra 9 185H
+CPU cores, logical processors: 16,22
+Physical memory (bytes): 33736028160
+GPU used: no
+Timing protocol (regenerated submission comparisons): one untimed warm-up; median of three measured runs; samples retained
+Legacy unre-generated diagnostics: timing protocol may follow the corresponding driver
+Date: 2026-11-17 17:34:33
