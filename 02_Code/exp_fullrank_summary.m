@@ -100,6 +100,8 @@ panel_label(ax, '(c)');
 
 apply_figure_style(fig, 'three-panel');
 set(fig, 'Position', [1, 1, 7.2, 3.8]);
+figDir = fullfile(root, '01_Paper', 'figures');
+if ~exist(figDir, 'dir'), mkdir(figDir); end
 outputFile = fullfile(root, '01_Paper', 'figures', 'fullrank_summary.pdf');
 exportgraphics(fig, outputFile, 'ContentType', 'vector');
 close(fig);

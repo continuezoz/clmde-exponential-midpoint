@@ -39,6 +39,8 @@ title('(b) Cost error by candidate rank', 'FontWeight', 'normal');
 legend({'low-rank Euler', 'low-rank midpoint'}, 'Location', 'northwest', 'FontSize', 7.0);
 
 apply_figure_style(fig, 'two-square');
+figDir = fullfile(root, '01_Paper', 'figures');
+if ~exist(figDir, 'dir'), mkdir(figDir); end
 exportgraphics(fig, fullfile(root, '01_Paper', 'figures', 'control_screening.pdf'), ...
     'ContentType', 'vector');
 exportgraphics(fig, fullfile(root, '01_Paper', 'figures', 'control_screening.png'), ...

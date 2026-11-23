@@ -18,6 +18,8 @@ ylabel('minimum eigenvalue');
 legend('Proposed', 'Forward Euler', 'Location', 'best');
 grid on;
 apply_figure_style(fig, 'single-wide');
+figDir = fullfile(root, '01_Paper', 'figures');
+if ~exist(figDir, 'dir'), mkdir(figDir); end
 exportgraphics(fig, fullfile(root, '01_Paper', 'figures', 'positivity_trace.pdf'), 'ContentType', 'vector');
 close(fig);
 end

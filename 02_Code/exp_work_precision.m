@@ -70,6 +70,8 @@ xlabel('CPU time (s)');
 ylabel('relative error');
 legend({'Proposed', 'ode15s'}, 'Location', 'southeast', 'FontSize', 8);
 apply_figure_style(fig, 'single');
+figDir = fullfile(root, '01_Paper', 'figures');
+if ~exist(figDir, 'dir'), mkdir(figDir); end
 exportgraphics(fig, fullfile(root, '01_Paper', 'figures', figName), ...
     'ContentType', 'vector');
 close(fig);

@@ -120,6 +120,8 @@ grid on;
 xlabel('step size \tau');
 ylabel('final rank');
 apply_figure_style(fig, 'three-panel');
+figDir = fullfile(root, '01_Paper', 'figures');
+if ~exist(figDir, 'dir'), mkdir(figDir); end
 exportgraphics(fig, fullfile(root, '01_Paper', 'figures', 'lowrank_convergence.pdf'), ...
     'ContentType', 'vector');
 close(fig);

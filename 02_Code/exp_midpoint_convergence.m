@@ -87,6 +87,8 @@ legend({'Euler', 'midpoint', 'order 1', 'order 2'}, ...
 ylim([0.8, 2.25]);
 
 apply_figure_style(fig, 'two-square');
+figDir = fullfile(root, '01_Paper', 'figures');
+if ~exist(figDir, 'dir'), mkdir(figDir); end
 exportgraphics(fig, fullfile(root, '01_Paper', 'figures', 'midpoint_convergence.pdf'), ...
     'ContentType', 'vector');
 close(fig);

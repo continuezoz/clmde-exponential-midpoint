@@ -131,6 +131,8 @@ legend({'Euler', 'midpoint', 'ode15s', 'global action', ...
     'Location', 'eastoutside', 'FontSize', 8);
 apply_figure_style(fig, 'single-wide');
 set(fig, 'Position', [1, 1, 7.2, 3.6]);
+figDir = fullfile(root, '01_Paper', 'figures');
+if ~exist(figDir, 'dir'), mkdir(figDir); end
 exportgraphics(fig, fullfile(root, '01_Paper', 'figures', 'midpoint_work_precision.pdf'), ...
     'ContentType', 'vector');
 close(fig);

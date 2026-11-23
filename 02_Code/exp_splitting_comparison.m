@@ -140,6 +140,8 @@ set(fig, 'Position', [1, 1, 5.8, 3.0]);
 lgd = legend(handles, [names, {'slope 1', 'slope 2'}], ...
     'NumColumns', 3, 'FontSize', 7.0);
 lgd.Layout.Tile = 'south';
+figDir = fullfile(root, '01_Paper', 'figures');
+if ~exist(figDir, 'dir'), mkdir(figDir); end
 exportgraphics(fig, fullfile(root, '01_Paper', 'figures', 'splitting_comparison.pdf'), 'ContentType', 'vector');
 exportgraphics(fig, fullfile(root, '01_Paper', 'figures', 'splitting_comparison.png'), 'Resolution', 300);
 close(fig);

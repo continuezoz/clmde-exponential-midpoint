@@ -49,6 +49,8 @@ ylabel('relative error');
 legend({'0.5\Pi', '\Pi', '2\Pi', 'slope 1'}, 'Location', 'northwest');
 set(gca, 'XDir', 'reverse');
 apply_figure_style(fig, 'two-square');
+figDir = fullfile(root, '01_Paper', 'figures');
+if ~exist(figDir, 'dir'), mkdir(figDir); end
 exportgraphics(fig, fullfile(root, '01_Paper', 'figures', 'convergence_curves.pdf'), ...
     'ContentType', 'vector');
 close(fig);

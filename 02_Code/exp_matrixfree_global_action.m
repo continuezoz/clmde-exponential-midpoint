@@ -88,6 +88,8 @@ ylabel('selected entry-count proxy (MiB)');
 legend({'Arnoldi basis/projected entries', 'dense-operator entries'}, ...
     'Location', 'best');
 apply_figure_style(fig, 'two-square');
+figDir = fullfile(root, '01_Paper', 'figures');
+if ~exist(figDir, 'dir'), mkdir(figDir); end
 exportgraphics(fig, fullfile(root, '01_Paper', 'figures', 'matrixfree_global_action.pdf'), ...
     'ContentType', 'vector');
 close(fig);

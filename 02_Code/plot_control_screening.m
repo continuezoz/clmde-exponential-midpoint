@@ -30,6 +30,8 @@ grid on; xlabel('candidate rank by cost'); ylabel('absolute cost error');
 title('(b) Cost error by candidate rank', 'FontWeight', 'normal');
 legend({'Euler', 'midpoint'}, 'Location', 'northwest');
 apply_figure_style(fig, 'two-square');
+figDir = fullfile(root, '01_Paper', 'figures');
+if ~exist(figDir, 'dir'), mkdir(figDir); end
 exportgraphics(fig, fullfile(root, '01_Paper', 'figures', 'control_screening.pdf'), 'ContentType', 'vector');
 exportgraphics(fig, fullfile(root, '01_Paper', 'figures', 'control_screening.png'), 'Resolution', 300);
 close(fig);
