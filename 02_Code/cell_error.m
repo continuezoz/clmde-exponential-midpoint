@@ -7,5 +7,9 @@ for i = 1:numel(P)
     num = num + norm(P{i} - Pref{i}, 'fro')^2;
     den = den + norm(Pref{i}, 'fro')^2;
 end
-relerr = sqrt(num / den);
+if num == 0 && den == 0
+    relerr = 0;
+else
+    relerr = sqrt(num / max(den, realmin));
+end
 end

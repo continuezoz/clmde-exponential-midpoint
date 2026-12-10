@@ -25,8 +25,8 @@ L1 = spdiags([e, -2 * e, e], -1:1, nx, nx) / hx^2;
 D1 = spdiags([-e, e], [-1, 1], nx, nx) / (2 * hx);
 Ix = speye(nx);
 L2 = kron(Ix, L1) + kron(L1, Ix);
-Dx = kron(Ix, D1);
-Dy = kron(D1, Ix);
+Dx = kron(D1, Ix);
+Dy = kron(Ix, D1);
 
 [xg, yg] = meshgrid((1:nx) / (nx + 1), (1:nx) / (nx + 1));
 x = xg(:);

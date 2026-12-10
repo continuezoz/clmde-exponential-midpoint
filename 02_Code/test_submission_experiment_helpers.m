@@ -403,6 +403,58 @@ assert_solver_rejects(@() benchmark_sparse_nonnormal_case( ...
     driverRoot, 12, "mystery", 1), ...
     'benchmark_sparse_nonnormal_case:Method');
 
+% Regression checks from adversarial audit (C1, M1, M2, M3, M5).
+assert_solver_rejects(@() arnoldi_expm_action( ...
+    @(x) [-2 1; 0 0] * x, 2, 1.0, [0; 1], ...
+    struct('krylovDim', 1, 'tol', 1e-12)), ...
+    'arnoldi_expm_action:InsufficientKrylovDim');
+assert_solver_rejects(@() sparse_factor_trajectory_action( ...
+    [-1 1; 0 -1], [0.5, 1.0], [0; 1], ...
+    struct('krylovDim', 1, 'tol', 1e-12)), ...
+    'sparse_factor_trajectory_action:InsufficientKrylovDim');
+[yScalar1, sScalar1] = arnoldi_expm_action( ...
+    @(x) -x, 1, 0.5, 2.0, struct('krylovDim', 1, 'tol', 1e-12));
+assert(abs(yScalar1 - 2.0 * exp(-0.5)) < 1e-12 && sScalar1.acceptedSteps >= 1);
+[bScalar1, ~] = sparse_factor_trajectory_action( ...
+    -1, [0.25, 0.5], 2.0, struct('krylovDim', 1, 'tol', 1e-12));
+assert(abs(bScalar1{1} - 2.0 * exp(-0.25)) < 1e-12 && ...
+    abs(bScalar1{2} - 2.0 * exp(-0.5)) < 1e-12);
+
+probSing = struct('m', 1, 'N', 1, 'Pi', 0, 'A', {{0}}, 'Q', {{1}}, 'P0', {{0}});
+outAdSing = solve_proposed_midpoint_adaptive(probSing, 1.0);
+assert(abs(outAdSing.P{1} - 1.0) < 1e-12);
+
+Yc = lyap_integral_expm([0 1i; 0 0], [1e-14 0; 0 0], 1.0);
+assert(abs(Yc(1, 2) - 5e-15i) < 1e-18);
+probRealSmall = struct('m', 1, 'N', 1, 'Pi', 0, 'A', {{-1}}, 'Q', {{1}}, 'P0', {{0}});
+outSmall = solve_proposed_midpoint(probRealSmall, 1e-10, 1e-10);
+assert(abs(outSmall.P{1} - (-0.5 * expm1(-2e-10))) < 1e-22);
+
+[ZcUnder, rkUnder, dfUnder] = compress_factor(1e-90, 0, 0);
+assert(rkUnder == 1 && dfUnder == 0 && abs(ZcUnder - 1e-90) < 1e-100);
+Zsmall = psd_factor([1e-20, 0; 0, 1e-22], 1e-12);
+assert(size(Zsmall, 2) == 2);
+
+assert(cell_error({zeros(2)}, {zeros(2)}) == 0);
+
+% Verify 2D Dx, Dy act on physical x and y coordinates after meshgrid(:).
+nxTest = 5;
+hxTest = 1 / (nxTest + 1);
+eTest = ones(nxTest, 1);
+D1Test = spdiags([-eTest, eTest], [-1, 1], nxTest, nxTest) / (2 * hxTest);
+IxTest = speye(nxTest);
+[xgTest, ygTest] = meshgrid((1:nxTest) / (nxTest + 1), (1:nxTest) / (nxTest + 1));
+xTest = xgTest(:);
+yTest = ygTest(:);
+DxTest = kron(D1Test, IxTest);
+DyTest = kron(IxTest, D1Test);
+interiorMask = xTest > hxTest + 1e-12 & xTest < 1 - hxTest - 1e-12 & ...
+    yTest > hxTest + 1e-12 & yTest < 1 - hxTest - 1e-12;
+assert(norm(DxTest(interiorMask, :) * xTest - 1, inf) < 1e-12);
+assert(norm(DxTest(interiorMask, :) * yTest, inf) < 1e-12);
+assert(norm(DyTest(interiorMask, :) * yTest - 1, inf) < 1e-12);
+assert(norm(DyTest(interiorMask, :) * xTest, inf) < 1e-12);
+
 fprintf('Submission experiment helper tests passed.\n');
 
     function value = counted_output

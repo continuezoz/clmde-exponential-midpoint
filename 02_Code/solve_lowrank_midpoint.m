@@ -28,6 +28,11 @@ end
 
 if isfield(prob, 'P0fac')
     Z = prob.P0fac(:);
+    for i = 1:N
+        if isempty(Z{i})
+            Z{i} = zeros(m, 0);
+        end
+    end
 else
     Z = cell(N, 1);
     for i = 1:N
@@ -36,6 +41,11 @@ else
 end
 if isfield(prob, 'Qfac')
     G = prob.Qfac(:);
+    for i = 1:N
+        if isempty(G{i})
+            G{i} = zeros(m, 0);
+        end
+    end
 else
     G = cell(N, 1);
     for i = 1:N

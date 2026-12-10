@@ -17,18 +17,38 @@ end
 [Q, R] = qr(Zhat, 0);
 [U, S, ~] = svd(R, 'econ');
 sigma = diag(S);
-matrixNorm = sqrt(sum(sigma.^4));
-tol = max(absTol, relTol * matrixNorm);
+if isempty(sigma) || sigma(1) == 0
+    Z = zeros(size(Zhat, 1), 0);
+    rankKept = 0;
+    defect = 0;
+    return;
+end
 
-tail = sqrt(flipud(cumsum(flipud(sigma.^4))));
+sMax = sigma(1);
+s = sigma / sMax;
+s4 = s.^4;
+matrixNormScaled = sqrt(sum(s4));
+tailScaled = sqrt(flipud(cumsum(flipud(s4))));
+
+if absTol == 0
+    tolScaled = relTol * matrixNormScaled;
+else
+    sMax2 = sMax^2;
+    if sMax2 == 0
+        tolScaled = inf;
+    else
+        tolScaled = max(absTol / sMax2, relTol * matrixNormScaled);
+    end
+end
+
 rankKept = numel(sigma);
 for r = 0:numel(sigma)
     if r == numel(sigma)
         currentTail = 0;
     else
-        currentTail = tail(r + 1);
+        currentTail = tailScaled(r + 1);
     end
-    if currentTail <= tol
+    if currentTail <= tolScaled
         rankKept = r;
         break;
     end
@@ -42,6 +62,6 @@ end
 if rankKept == numel(sigma)
     defect = 0;
 else
-    defect = tail(rankKept + 1);
+    defect = (sMax^2) * tailScaled(rankKept + 1);
 end
 end

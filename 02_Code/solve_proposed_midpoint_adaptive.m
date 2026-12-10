@@ -12,6 +12,32 @@ hMax = get_opt(opts, 'maxStep', T / 2);
 safety = get_opt(opts, 'safety', 0.9);
 maxSteps = get_opt(opts, 'maxSteps', 100000);
 
+m = prob.m;
+N = prob.N;
+Pi = prob.Pi;
+B = cell(N, 1);
+U = cell(N, 1);
+Tschur = cell(N, 1);
+isSingularOrIllCond = false(N, 1);
+bNorms = zeros(N, 1);
+for i = 1:N
+    B{i} = full(prob.A{i}) + 0.5 * Pi(i, i) * eye(m);
+    bNorms(i) = norm(B{i}, 'fro');
+    [U{i}, Tschur{i}] = schur(B{i}, 'complex');
+    d = diag(Tschur{i});
+    minRcond = inf;
+    if m > 0
+        Th = Tschur{i}';
+        Im = eye(m);
+        for q = 1:m
+            minRcond = min(minRcond, rcond(Th + d(q) * Im));
+        end
+    end
+    isSingularOrIllCond(i) = m > 0 && ( ...
+        min(abs(conj(d) + d.'), [], 'all') <= 1e-10 * max(1, norm(Tschur{i}, 'fro')) || ...
+        minRcond < 1e-10);
+end
+
 P = prob.P0(:);
 t = 0;
 accepted = 0;
@@ -23,18 +49,19 @@ hvals = zeros(maxSteps, 1);
 errvals = zeros(maxSteps, 1);
 tvals(1) = 0;
 
-while t < T
-    if accepted + rejected > maxSteps
+while t < T - 10 * eps(T)
+    if accepted + rejected >= maxSteps
         error('Adaptive midpoint exceeded maxSteps=%d.', maxSteps);
     end
-    h = min([h, hMax, T - t]);
-    if h < hMin
+    remaining = T - t;
+    h = min([h, hMax, remaining]);
+    if h < hMin && remaining > hMin
         error('Adaptive midpoint step size %.3e fell below minStep %.3e.', h, hMin);
     end
 
-    Pbig = midpoint_step(prob, P, h);
-    Phalf = midpoint_step(prob, P, 0.5 * h);
-    Psmall = midpoint_step(prob, Phalf, 0.5 * h);
+    Pbig = midpoint_step(prob, P, h, B, U, Tschur, isSingularOrIllCond, bNorms);
+    Phalf = midpoint_step(prob, P, 0.5 * h, B, U, Tschur, isSingularOrIllCond, bNorms);
+    Psmall = midpoint_step(prob, Phalf, 0.5 * h, B, U, Tschur, isSingularOrIllCond, bNorms);
 
     defect = cell_norm_diff(Psmall, Pbig) / 3;
     scale = absTol + relTol * max(cell_norm(Psmall), cell_norm(P));
@@ -68,15 +95,12 @@ out.relTol = relTol;
 out.absTol = absTol;
 end
 
-function Pnew = midpoint_step(prob, Pold, h)
-m = prob.m;
+function Pnew = midpoint_step(prob, Pold, h, B, U, Tschur, isSingularOrIllCond, bNorms)
 N = prob.N;
 Pi = prob.Pi;
-B = cell(N, 1);
 E = cell(N, 1);
 Ehalf = cell(N, 1);
 for i = 1:N
-    B{i} = prob.A{i} + 0.5 * Pi(i, i) * eye(m);
     E{i} = expm(h * B{i});
     Ehalf{i} = expm(0.5 * h * B{i});
 end
@@ -94,8 +118,12 @@ end
 
 Pmid = cell(N, 1);
 for i = 1:N
-    rhsHalf = Ehalf{i}' * Cleft{i} * Ehalf{i} - Cleft{i};
-    Yhalf = solve_lyap_rhs(B{i}, rhsHalf);
+    if isSingularOrIllCond(i) || 0.5 * h * bNorms(i) <= 1e-4
+        Yhalf = lyap_integral_expm(B{i}, Cleft{i}, 0.5 * h);
+    else
+        rhsHalf = Ehalf{i}' * Cleft{i} * Ehalf{i} - Cleft{i};
+        Yhalf = solve_lyap_schur(U{i}, Tschur{i}, rhsHalf, isreal(B{i}) && isreal(Cleft{i}));
+    end
     Pmid{i} = symm(Ehalf{i}' * Pold{i} * Ehalf{i} + Yhalf);
 end
 
@@ -108,8 +136,12 @@ for i = 1:N
         end
     end
     Cmid = symm(Cmid);
-    rhs = E{i}' * Cmid * E{i} - Cmid;
-    Y = solve_lyap_rhs(B{i}, rhs);
+    if isSingularOrIllCond(i) || h * bNorms(i) <= 1e-4
+        Y = lyap_integral_expm(B{i}, Cmid, h);
+    else
+        rhs = E{i}' * Cmid * E{i} - Cmid;
+        Y = solve_lyap_schur(U{i}, Tschur{i}, rhs, isreal(B{i}) && isreal(Cmid));
+    end
     Pnew{i} = symm(E{i}' * Pold{i} * E{i} + Y);
 end
 end

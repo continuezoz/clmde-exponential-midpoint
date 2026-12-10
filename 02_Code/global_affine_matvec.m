@@ -17,7 +17,9 @@ end
 for i = 1:N
     Yi = prob.A{i}' * P{i} + P{i} * prob.A{i} + alpha * prob.Q{i};
     for j = 1:N
-        Yi = Yi + prob.Pi(i, j) * P{j};
+        if prob.Pi(i, j) ~= 0
+            Yi = Yi + prob.Pi(i, j) * P{j};
+        end
     end
     idx = (i - 1) * mm + (1:mm);
     y(idx) = Yi(:);

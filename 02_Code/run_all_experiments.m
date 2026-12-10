@@ -22,6 +22,7 @@ exp_lowrank_global_crossover(root);
 % individual 1D cases with benchmark_sparse_nonnormal_case if desired).
 exp_sparse_nonnormal_matched_global(root);
 exp_sparse_2d_strang_comparison(root);
+exp_sparse_c2_comparison(root);
 exp_splitting_comparison(root);
 exp_control_application(root);
 exp_pde_control_screening(root);

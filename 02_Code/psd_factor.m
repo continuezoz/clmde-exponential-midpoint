@@ -7,8 +7,12 @@ end
 P = symm(P);
 [V, D] = eig(P);
 d = real(diag(D));
-scale = max(1, max(d));
-idx = d > tol * scale;
+maxD = max(d);
+if isempty(maxD) || maxD <= 0
+    Z = zeros(size(P, 1), 0);
+    return;
+end
+idx = d > tol * maxD;
 if any(idx)
     Z = V(:, idx) * diag(sqrt(d(idx)));
 else

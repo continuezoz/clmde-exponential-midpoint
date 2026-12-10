@@ -34,6 +34,14 @@ prob.P0fac = normalized_factors(prob, 'P0fac', caller);
 prob.Qfac = normalized_factors(prob, 'Qfac', caller);
 validate_coupling(prob, caller);
 
+activeNeighbors = cell(prob.N, 1);
+for i = 1:prob.N
+    rowMask = prob.Pi(i, :) > 0;
+    rowMask(i) = false;
+    activeNeighbors{i} = find(rowMask);
+end
+prob.activeNeighbors = activeNeighbors;
+
 M = max(1, round(T / h));
 h = T / M;
 

@@ -206,6 +206,10 @@ loglog(hlist, ref1 * hlist, 'k--', 'LineWidth', 1.0);
 loglog(hlist, ref2 * hlist.^2, 'k:', 'LineWidth', 1.0);
 set(gca, 'XDir', 'reverse');
 xlim([0.85 * min(hlist), 1.15 * max(hlist)]);
+hSorted = sort(hlist);
+hLabels = {'1/128', '1/64', '1/32', '1/16'};
+xticks(hSorted);
+xticklabels(hLabels);
 grid on;
 xlabel('step size \tau');
 ylabel('relative error');
@@ -219,6 +223,8 @@ hold on;
 semilogx(hlist, rankMid, '-s', 'LineWidth', 1.3, 'MarkerSize', 5);
 set(gca, 'XDir', 'reverse');
 xlim([0.85 * min(hlist), 1.15 * max(hlist)]);
+xticks(hSorted);
+xticklabels(hLabels);
 ylim([0.95 * min([rankEuler; rankMid]), ...
     1.05 * max([rankEuler; rankMid])]);
 grid on;
@@ -239,6 +245,8 @@ end
 set(gca, 'XDir', 'reverse');
 xlim([0.85 * min(compressionRows.h), ...
     1.15 * max(compressionRows.h)]);
+xticks(hSorted);
+xticklabels(hLabels);
 ylim([0.75 * min(compressionRows.error), ...
     1.35 * max(compressionRows.error)]);
 grid on;

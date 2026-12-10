@@ -1,7 +1,11 @@
-function Y = solve_lyap_schur(U, T, rhs)
+function Y = solve_lyap_schur(U, T, rhs, isRealProblem)
 %SOLVE_LYAP_SCHUR Solve B'*Y + Y*B = rhs using complex Schur factors.
 %   Y = SOLVE_LYAP_SCHUR(U, T, RHS) solves B' * Y + Y * B = RHS where
 %   [U, T] = schur(full(B), 'complex'), returning a Hermitianized solution.
+
+if nargin < 4 || isempty(isRealProblem)
+    isRealProblem = false;
+end
 
 m = size(T, 1);
 if m > 0
@@ -29,10 +33,13 @@ for q = 1:m
 end
 
 Y = U * Yh * U';
-if isreal(U) && isreal(rhs) && isreal(T)
+if isRealProblem || (isreal(U) && isreal(rhs) && isreal(T))
     Y = real(Y);
-elseif isreal(rhs) && max(abs(imag(Y(:)))) <= 1e-12 * max(1, max(abs(Y(:))))
-    Y = real(Y);
+elseif isreal(rhs)
+    maxY = max(abs(Y(:)));
+    if maxY > 0 && max(abs(imag(Y(:)))) <= 1e-12 * maxY
+        Y = real(Y);
+    end
 end
 Y = symm(Y);
 end

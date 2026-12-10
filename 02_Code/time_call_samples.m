@@ -5,6 +5,7 @@ if nargin < 2
 end
 validateattributes(repeats, {'numeric'}, {'scalar','integer','>=',1});
 warmup = fun(); %#ok<NASGU>
+clear warmup;
 samples = zeros(repeats,1);
 outputs = cell(repeats,1);
 for r = 1:repeats

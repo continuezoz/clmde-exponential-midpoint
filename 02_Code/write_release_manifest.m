@@ -41,7 +41,8 @@ rows = {
     '03_Data/control_transition_table.tex', 'exp_control_application.m', 'same plant and gains as control_table.tex';
     '03_Data/control_transition_raw.csv', 'exp_control_application.m', 'same plant and gains as control_table.tex';
     '03_Data/pde_control_screening_raw.csv', 'exp_pde_control_screening.m', 'nx=25 (m=625); N=3; 2 actuators; 3 sensors; seed=314; 30 fixed-gain candidates';
-    '03_Data/pde_control_screening_summary.csv', 'exp_pde_control_screening.m', 'same as pde_control_screening_raw.csv plus global Arnoldi validation on rank-1 candidate';
+    '03_Data/pde_control_sector_certificate.csv', 'exp_pde_control_screening.m', '90 closed-loop operators (30 candidates x 3 modes); symmetric lambda_max and exact sector angle theta';
+    '03_Data/pde_control_screening_summary.csv', 'exp_pde_control_screening.m', 'same as pde_control_screening_raw.csv plus global Arnoldi validation and sector summary';
     '03_Data/pde_control_global_crosscheck.csv', 'exp_pde_control_crosscheck.m', 'nx=25 (m=625); N=3; 4-family 1e-8 global Arnoldi cross-check (aggressive-04, rand-01, balanced-03, mild-01)';
     '03_Data/pde_control_screening_table.tex', 'exp_pde_control_screening.m', 'same as pde_control_screening_raw.csv';
     '01_Paper/figures/control_screening.pdf', 'exp_pde_control_screening.m', 'same as pde_control_screening_raw.csv';

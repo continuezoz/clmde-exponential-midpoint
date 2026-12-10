@@ -22,14 +22,24 @@ for i = 1:N
     E{i} = expm(h * B{i});
     [U{i}, Tschur{i}] = schur(B{i}, 'complex');
     d = diag(Tschur{i});
-    useExpm(i) = m > 0 && ...
-        min(abs(conj(d) + d.'), [], 'all') <= 1e-10 * max(1, norm(Tschur{i}, 'fro'));
+    minRcond = inf;
+    if m > 0
+        Th = Tschur{i}';
+        Im = eye(m);
+        for q = 1:m
+            minRcond = min(minRcond, rcond(Th + d(q) * Im));
+        end
+    end
+    useExpm(i) = m > 0 && ( ...
+        min(abs(conj(d) + d.'), [], 'all') <= 1e-10 * max(1, norm(Tschur{i}, 'fro')) || ...
+        minRcond < 1e-10 || ...
+        h * norm(B{i}, 'fro') <= 1e-4);
     Qsym = symm(prob.Q{i});
     if useExpm(i)
         YQ{i} = lyap_integral_expm(B{i}, Qsym, h);
     else
         rhsQ = E{i}' * Qsym * E{i} - Qsym;
-        YQ{i} = solve_lyap_schur(U{i}, Tschur{i}, rhsQ);
+        YQ{i} = solve_lyap_schur(U{i}, Tschur{i}, rhsQ, isreal(B{i}) && isreal(Qsym));
     end
 end
 
@@ -59,7 +69,7 @@ for n = 1:M
                 Ycoup = lyap_integral_expm(B{i}, C_coup, h);
             else
                 rhsCoup = E{i}' * C_coup * E{i} - C_coup;
-                Ycoup = solve_lyap_schur(U{i}, Tschur{i}, rhsCoup);
+                Ycoup = solve_lyap_schur(U{i}, Tschur{i}, rhsCoup, isreal(B{i}) && isreal(C_coup));
             end
             Pnew{i} = symm(E{i}' * Pold{i} * E{i} + YQ{i} + Ycoup);
         else

@@ -49,8 +49,6 @@ end
 Y = cScale * Y;
 if isreal(Bfull) && isreal(Cfull)
     Y = real(Y);
-elseif isreal(Cfull) && max(abs(imag(Y(:)))) <= 1e-12 * max(1, max(abs(Y(:))))
-    Y = real(Y);
 end
 Y = symm(Y);
 end

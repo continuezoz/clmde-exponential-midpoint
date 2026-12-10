@@ -7,7 +7,7 @@ MATLAB code and benchmark datasets accompanying the manuscript:
 ## Repository Structure
 
 - `02_Code/`: MATLAB implementations of the full-rank, sparse low-rank, and baseline solvers, unit tests, and experiment/plotting scripts:
-  - **Full-rank solvers**: `solve_proposed_midpoint.m`, `solve_proposed.m`, `solve_lyap_schur.m` (with automatic fallback to `lyap_integral_expm.m` for singular or nearly singular local Lyapunov operators), and vectorized reference `solve_vectorized_expm.m`.
+  - **Full-rank solvers**: `solve_proposed_midpoint.m`, `solve_proposed_midpoint_adaptive.m`, `solve_proposed.m`, `solve_lyap_schur.m` (with automatic fallback to `lyap_integral_expm.m` for singular, ill-conditioned, or small-argument local Lyapunov operators), and vectorized reference `solve_vectorized_expm.m`.
   - **Sparse low-rank solvers**: `solve_sparse_lowrank_midpoint.m`, `solve_sparse_lowrank_euler.m`, `solve_sparse_lowrank_heun.m` (family `(5.3)`, `c2 = 1`), `solve_sparse_lowrank_strang.m`, `sparse_factor_trajectory_action.m`, and shared helpers in `02_Code/private/`.
   - **Global matrix-free baselines**: `solve_matrixfree_expm_action.m`, `solve_expmv_global_action.m`, `arnoldi_expm_action.m`, `global_affine_expmv.m`, `global_affine_matvec.m`.
   - **Unit tests**: `test_lowrank_scaling_primitives.m`, `test_submission_experiment_helpers.m`.
@@ -54,7 +54,7 @@ plot_pde_control_screening(pwd);            % Figure 3
 | Section 5.3, Table 1 (1D sparse nonnormal scaling) | `exp_sparse_nonnormal_matched_global(pwd)` + `assemble_sparse_nonnormal_results(pwd)` (or `benchmark_sparse_nonnormal_case` for individual cases) | `sparse_nonnormal_raw.csv`, `sparse_nonnormal_global_sweep.csv` |
 | Section 5.3, Table 2 & Table 3 (2D 6-mode scaling & Strang comparison) | `exp_sparse_2d_strang_comparison(pwd)` | `sparse_2d_multimode_raw.csv`, `sparse_2d_strang_comparison.csv`, `sparse_2d_stiff_strang_comparison.csv` |
 | Section 5.3 (`c2 = 1` vs. `c2 = 1/2` comparison) | `exp_sparse_c2_comparison(pwd)` | `sparse_c2_comparison.csv` |
-| Section 5.4, Figure 3 (2D switched PDE gain screening & global cross-check) | `exp_pde_control_screening(pwd)`, `exp_pde_control_crosscheck(pwd)`, `plot_pde_control_screening(pwd)` | `pde_control_screening_raw.csv`, `pde_control_global_crosscheck.csv`, `control_screening.pdf` |
+| Section 5.4, Figure 3 (2D switched PDE gain screening & global cross-check) | `exp_pde_control_screening(pwd)`, `exp_pde_control_crosscheck(pwd)`, `plot_pde_control_screening(pwd)` | `pde_control_screening_raw.csv`, `pde_control_sector_certificate.csv`, `pde_control_global_crosscheck.csv`, `control_screening.pdf` |
 
 ### Full Experiment Suite
 

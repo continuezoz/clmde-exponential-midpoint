@@ -20,6 +20,17 @@ end
 if ~isfield(opts, 'maxReject') || isempty(opts.maxReject)
     opts.maxReject = 50;
 end
+if ~(isnumeric(opts.tol) && isreal(opts.tol) && isscalar(opts.tol) && ...
+        isfinite(opts.tol) && opts.tol > 0)
+    error('sparse_factor_trajectory_action:InvalidTolerance', ...
+        'opts.tol must be a finite positive scalar.');
+end
+if ~(isnumeric(opts.krylovDim) && isreal(opts.krylovDim) && ...
+        isscalar(opts.krylovDim) && isfinite(opts.krylovDim) && ...
+        opts.krylovDim >= 1 && opts.krylovDim == fix(opts.krylovDim))
+    error('sparse_factor_trajectory_action:InvalidKrylovDim', ...
+        'opts.krylovDim must be a positive integer.');
+end
 
 nTimes = numel(times);
 blocks = cell(1, nTimes);
@@ -84,15 +95,19 @@ timeEps = 10 * eps(horizon);
 
 while remaining > timeEps && nextIdx <= nTimes
     dt = min(dt, remaining);
-    [V1, H1, beta1, nMv1, maxK1] = batched_arnoldi_basis( ...
+    [V1, H1, beta1, nMv1, maxK1, hasRes1] = batched_arnoldi_basis( ...
         Bt, Ynz, opts.krylovDim);
+    if min(opts.krylovDim, m) == 1 && hasRes1
+        error('sparse_factor_trajectory_action:InsufficientKrylovDim', ...
+            'krylovDim=1 cannot converge on a non-invariant subspace; use krylovDim >= 2.');
+    end
     Ehalf1 = batched_expm_pade13(0.5 * dt * H1);
     cHalf = reshape(beta1, 1, 1, []) .* Ehalf1(:, 1, :);
     Yhalf = reshape(pagemtimes(V1, cHalf), m, nNz);
     cFull = pagemtimes(Ehalf1, cHalf);
     Yfull = reshape(pagemtimes(V1, cFull), m, nNz);
 
-    [V2, H2, beta2, nMv2, maxK2] = batched_arnoldi_basis( ...
+    [V2, H2, beta2, nMv2, maxK2, ~] = batched_arnoldi_basis( ...
         Bt, Yhalf, opts.krylovDim);
     Ehalf2 = batched_expm_pade13(0.5 * dt * H2);
     cFine = reshape(beta2, 1, 1, []) .* Ehalf2(:, 1, :);
@@ -106,7 +121,7 @@ while remaining > timeEps && nextIdx <= nTimes
     err = max(diffCols ./ max(scaleCols, realmin));
     target = opts.tol * max(dt / horizon, 0.1);
 
-    if err <= target || dt <= 100 * eps(horizon)
+    if err <= target
         isLastStep = (remaining - dt) <= timeEps;
         while nextIdx <= nTimes && ...
                 (isLastStep || sortedTimes(nextIdx) <= tCur + dt + timeEps)
@@ -152,12 +167,16 @@ while remaining > timeEps && nextIdx <= nTimes
                 'Batched step-doubling rejected more than %d steps.', ...
                 opts.maxReject);
         end
+        if dt <= 100 * eps(horizon)
+            error('sparse_factor_trajectory_action:NoConvergence', ...
+                'Batched step size reached precision floor (dt=%.3e) without meeting tolerance.', dt);
+        end
         dt = dt * max(0.1, 0.8 * (target / err)^(1 / 2));
     end
 end
 end
 
-function [Vbasis, H, beta, totalMatvecs, maxK] = batched_arnoldi_basis( ...
+function [Vbasis, H, beta, totalMatvecs, maxK, hasResidual] = batched_arnoldi_basis( ...
     Bt, X, krylovDim)
 [m, p] = size(X);
 kmax = min(krylovDim, m);
@@ -168,6 +187,7 @@ kUsed = zeros(1, p);
 kUsed(alive) = kmax;
 totalMatvecs = 0;
 maxK = 0;
+hasResidual = false;
 
 Vbasis = zeros(m, kmax, p, 'like', X);
 H = zeros(kmax, kmax, p, 'like', X);
@@ -212,18 +232,18 @@ for j = 1:kmax
         Wpage = Wpage - pagemtimes(Vbasis, c);
     end
 
+    wn = sqrt(sum(abs(Wpage).^2, 1));
+    wnVec = reshape(wn, 1, p);
+    hColNorm = reshape(sqrt(sum(abs(H(1:j, j, :)).^2, 1)), 1, p);
+    broken = alive & (wnVec <= 10 * eps * max(1, hColNorm));
+    if any(broken)
+        kUsed(broken) = j;
+        alive(broken) = false;
+        allAlive = false;
+    end
     if j < kmax
-        wn = sqrt(sum(abs(Wpage).^2, 1));
-        wnVec = reshape(wn, 1, p);
-        hColNorm = reshape(sqrt(sum(abs(H(1:j, j, :)).^2, 1)), 1, p);
-        broken = alive & (wnVec <= 10 * eps * max(1, hColNorm));
-        if any(broken)
-            kUsed(broken) = j;
-            alive(broken) = false;
-            allAlive = false;
-            if ~any(alive)
-                break;
-            end
+        if ~any(alive)
+            break;
         end
         if allAlive
             Vbasis(:, j + 1, :) = Wpage ./ wn;
@@ -235,6 +255,7 @@ for j = 1:kmax
     end
 end
 
+hasResidual = any(alive);
 maxK = max(kUsed);
 end
 

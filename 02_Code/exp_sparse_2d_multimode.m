@@ -39,6 +39,8 @@ lrMemMiB = zeros(nCases, 1);
 globDim = NaN(nCases, 1);
 globTime = NaN(nCases, 1);
 globErr = NaN(nCases, 1);
+globCalls = NaN(nCases, 1);
+globMinEig = NaN(nCases, 1);
 slowdown = NaN(nCases, 1);
 errKind = strings(nCases, 1);
 rowsStrangA = {};
@@ -69,6 +71,8 @@ for k = 1:nCases
         bestTime = Inf;
         bestKd = NaN;
         bestErr = NaN;
+        bestCalls = NaN;
+        bestMinEig = NaN;
         for kd = kdCandidates
             gOpts = struct('tol', globalTol, 'krylovDim', kd, ...
                 'initialSteps', 1, 'maxReject', 100);
@@ -79,6 +83,8 @@ for k = 1:nCases
                 bestTime = tCand.median;
                 bestKd = kd;
                 bestErr = errCand;
+                bestCalls = outCand.stats.matvecs;
+                bestMinEig = min_cell_eig(outCand.P);
             end
         end
         assert(~isnan(bestKd), ...
@@ -88,6 +94,8 @@ for k = 1:nCases
         globDim(k) = bestKd;
         globTime(k) = bestTime;
         globErr(k) = bestErr;
+        globCalls(k) = bestCalls;
+        globMinEig(k) = bestMinEig;
         slowdown(k) = globTime(k) / lrTime(k);
         errKind(k) = "global_ref";
     else
@@ -147,10 +155,11 @@ for k = 1:nCases
 end
 
 Tbl = table(nxCol, mCol, repmat(N, nCases, 1), lrTime, lrErr, errKind, ...
-    lrRank, lrRankRatio, lrMatvecs, lrMemMiB, globDim, globTime, globErr, slowdown, ...
+    lrRank, lrRankRatio, lrMatvecs, lrMemMiB, globDim, globTime, globErr, ...
+    globCalls, globMinEig, slowdown, ...
     'VariableNames', {'nx', 'm', 'N', 'lr_time', 'lr_error', 'error_kind', ...
     'max_rank', 'rank_ratio', 'lr_matvecs', 'lr_mib', 'global_dim', ...
-    'global_time', 'global_error', 'slowdown'});
+    'global_time', 'global_error', 'global_calls', 'global_min_eig', 'speedup'});
 writetable(Tbl, fullfile(root, '03_Data', 'sparse_2d_multimode_raw.csv'));
 write_latex_table(fullfile(root, '03_Data', 'sparse_2d_multimode_table.tex'), Tbl);
 if writeStrangPartA
@@ -205,23 +214,28 @@ function write_latex_table(path, Tbl)
 fid = fopen(path, 'w');
 cleanup = onCleanup(@() fclose(fid));
 fprintf(fid, '\\begin{tabular}{@{}rrrrrrrrr@{}}\\toprule\n');
-fprintf(fid, '$m$ ($n_x^2$) & LR time & LR error & rank$/m$ & LR matvecs & global dim. & global time & global error & slowdown\\\\\\midrule\n');
+fprintf(fid, '$m$ ($n_x^2$) & LR time & LR error & rank$/m$ & LR matvecs & global dim. & global time & global error & speedup\\\\\\midrule\n');
 for k = 1:height(Tbl)
     mLabel = sprintf('%d ($%d^2$)', Tbl.m(k), Tbl.nx(k));
+    errCell = fmt_sci(Tbl.lr_error(k));
+    if Tbl.error_kind(k) == "step_refinement"
+        errCell = [errCell, '$^{\dagger}$']; %#ok<AGROW>
+    end
     fprintf(fid, '%s & %.3g & %s & %.4g & %s & %s & %s & %s & %s\\\\\n', ...
-        mLabel, Tbl.lr_time(k), fmt_sci(Tbl.lr_error(k)), ...
+        mLabel, Tbl.lr_time(k), errCell, ...
         Tbl.rank_ratio(k), fmt_sci(Tbl.lr_matvecs(k)), ...
         fmt_int_or_dash(Tbl.global_dim(k)), ...
         fmt_float_or_dash(Tbl.global_time(k)), ...
         fmt_sci_or_dash(Tbl.global_error(k)), ...
-        fmt_float_or_dash(Tbl.slowdown(k)));
+        fmt_float_or_dash(Tbl.speedup(k)));
 end
 fprintf(fid, '\\bottomrule\\end{tabular}\n');
 end
 
 function s = fmt_sci(val)
-e = floor(log10(abs(val)));
-m = val / 10^e;
+valR = round(val, 3, 'significant');
+e = floor(log10(abs(valR)));
+m = valR / 10^e;
 s = sprintf('$%.2f\\times 10^{%d}$', m, e);
 end
 

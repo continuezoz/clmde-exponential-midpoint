@@ -11,6 +11,17 @@ if ~isfield(opts, 'tol'), opts.tol = 1e-8; end
 if ~isfield(opts, 'krylovDim'), opts.krylovDim = min(30, n); end
 if ~isfield(opts, 'initialSteps'), opts.initialSteps = 1; end
 if ~isfield(opts, 'maxReject'), opts.maxReject = 20; end
+if ~(isnumeric(opts.tol) && isreal(opts.tol) && isscalar(opts.tol) && ...
+        isfinite(opts.tol) && opts.tol > 0)
+    error('arnoldi_expm_action:InvalidTolerance', ...
+        'opts.tol must be a finite positive scalar.');
+end
+if ~(isnumeric(opts.krylovDim) && isreal(opts.krylovDim) && ...
+        isscalar(opts.krylovDim) && isfinite(opts.krylovDim) && ...
+        opts.krylovDim >= 1 && opts.krylovDim == fix(opts.krylovDim))
+    error('arnoldi_expm_action:InvalidKrylovDim', ...
+        'opts.krylovDim must be a positive integer.');
+end
 
 if t == 0 || norm(v) == 0
     y = v;
@@ -33,6 +44,10 @@ while remaining > 10 * eps(abs(t))
     dt = min(dt, remaining);
     % Share the initial Krylov basis between the dt and dt/2 evaluations.
     [V1, H1, beta1, k1, info1] = arnoldi_basis(Afun, n, y, opts.krylovDim);
+    if k1 == 1 && info1.hNext > 10 * eps * max(1, abs(H1(1, 1)))
+        error('arnoldi_expm_action:InsufficientKrylovDim', ...
+            'krylovDim=1 cannot converge on a non-invariant subspace; use krylovDim >= 2.');
+    end
     yFull = eval_arnoldi_expm(V1, H1, beta1, k1, direction * dt, y);
     yHalf = eval_arnoldi_expm(V1, H1, beta1, k1, direction * dt / 2, y);
     [yFine, infoHalf2] = arnoldi_single( ...
@@ -43,7 +58,7 @@ while remaining > 10 * eps(abs(t))
     scale = max(norm(yFine), norm(y));
     err = norm(yFine - yFull) / max(scale, realmin);
     target = opts.tol * max(dt / abs(t), 0.1);
-    if err <= target || dt <= 100 * eps(abs(t))
+    if err <= target
         y = yFine;
         remaining = max(0, remaining - dt);
         accepted = accepted + 1;
@@ -59,6 +74,10 @@ while remaining > 10 * eps(abs(t))
         if rejected > opts.maxReject
             error('arnoldi_expm_action:NoConvergence', ...
                 'Step-doubling estimator rejected more than %d steps.', opts.maxReject);
+        end
+        if dt <= 100 * eps(abs(t))
+            error('arnoldi_expm_action:NoConvergence', ...
+                'Step size reached precision floor (dt=%.3e) without meeting tolerance.', dt);
         end
         dt = dt * max(0.1, 0.8 * (target / err)^(1 / 2));
     end
@@ -80,7 +99,7 @@ if beta == 0
     V = zeros(n, 0, 'like', v);
     H = zeros(0, 0, 'like', v);
     k = 0;
-    info = struct('matvecs', 0, 'basisSize', 0);
+    info = struct('matvecs', 0, 'basisSize', 0, 'hNext', 0);
     return;
 end
 
@@ -105,7 +124,7 @@ for j = 1:kmax
     V(:, j + 1) = w / H(j + 1, j);
 end
 
-info = struct('matvecs', k, 'basisSize', k);
+info = struct('matvecs', k, 'basisSize', k, 'hNext', H(k + 1, k));
 end
 
 function y = eval_arnoldi_expm(V, H, beta, k, h, vRef)

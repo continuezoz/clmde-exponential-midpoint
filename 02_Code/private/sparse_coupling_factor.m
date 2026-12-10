@@ -1,10 +1,19 @@
 function source = sparse_coupling_factor(prob, Z, i, coupTol)
 %SPARSE_COUPLING_FACTOR Concatenate active off-diagonal coupling factors.
 
-parts = cell(1, prob.N);
+if isfield(prob, 'activeNeighbors') && numel(prob.activeNeighbors) == prob.N
+    nbrs = prob.activeNeighbors{i};
+else
+    rowMask = prob.Pi(i, :) > 0;
+    rowMask(i) = false;
+    nbrs = find(rowMask);
+end
+
+parts = cell(1, numel(nbrs));
 count = 0;
-for j = 1:prob.N
-    if j ~= i && prob.Pi(i, j) > 0 && ~isempty(Z{j})
+for idx = 1:numel(nbrs)
+    j = nbrs(idx);
+    if ~isempty(Z{j})
         count = count + 1;
         parts{count} = sqrt(prob.Pi(i, j)) * Z{j};
     end
