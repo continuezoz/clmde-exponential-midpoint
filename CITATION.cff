@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use this software or dataset, please cite the accompanying manuscript."
 title: "Positivity-Preserving Exponential Integrators and Low-Rank Factor Updates for Coupled Lyapunov Matrix Differential Equations"
 type: software
-version: 1.0.2
+version: 1.0.3
 date-released: 2026-12-11
 license: MIT
 repository-code: "https://github.com/continuezoz/clmde-exponential-midpoint"
