@@ -95,7 +95,7 @@ timeEps = 10 * eps(horizon);
 
 while remaining > timeEps && nextIdx <= nTimes
     dt = min(dt, remaining);
-    [V1, H1, beta1, nMv1, maxK1, hasRes1] = batched_arnoldi_basis( ...
+    [V1, H1, beta1, nMv1, maxK1, hasRes1, hLast1] = batched_arnoldi_basis( ...
         Bt, Ynz, opts.krylovDim);
     if min(opts.krylovDim, m) == 1 && hasRes1
         error('sparse_factor_trajectory_action:InsufficientKrylovDim', ...
@@ -107,7 +107,7 @@ while remaining > timeEps && nextIdx <= nTimes
     cFull = pagemtimes(Ehalf1, cHalf);
     Yfull = reshape(pagemtimes(V1, cFull), m, nNz);
 
-    [V2, H2, beta2, nMv2, maxK2, ~] = batched_arnoldi_basis( ...
+    [V2, H2, beta2, nMv2, maxK2, ~, hLast2] = batched_arnoldi_basis( ...
         Bt, Yhalf, opts.krylovDim);
     Ehalf2 = batched_expm_pade13(0.5 * dt * H2);
     cFine = reshape(beta2, 1, 1, []) .* Ehalf2(:, 1, :);
@@ -120,6 +120,45 @@ while remaining > timeEps && nextIdx <= nTimes
     scaleCols = max(vecnorm(Yfine, 2, 1), vecnorm(Ynz, 2, 1));
     err = max(diffCols ./ max(scaleCols, realmin));
     target = opts.tol * max(dt / horizon, 0.1);
+
+    failTau = NaN;
+    if err <= target && (any(hLast1 > 0) || any(hLast2 > 0))
+        glX = [0.5 - sqrt(15) / 10, 0.5, 0.5 + sqrt(15) / 10];
+        glW = [5 / 18, 8 / 18, 5 / 18];
+        isLastCheck = (remaining - dt) <= timeEps;
+        hasHalfRes1 = false;
+        halfRes1 = [];
+        qIdx = nextIdx;
+        while qIdx <= nTimes && ...
+                (isLastCheck || sortedTimes(qIdx) <= tCur + dt + timeEps)
+            tau = sortedTimes(qIdx) - tCur;
+            if tau > timeEps && abs(tau - dt) > timeEps
+                tauClamped = min(tau, dt);
+                if tauClamped <= 0.5 * dt
+                    nodeErrVec = integrated_arnoldi_residual( ...
+                        H1, hLast1, tauClamped, glX, glW);
+                else
+                    if ~hasHalfRes1
+                        halfRes1 = integrated_arnoldi_residual( ...
+                            H1, hLast1, 0.5 * dt, glX, glW);
+                        hasHalfRes1 = true;
+                    end
+                    remRes2 = (beta2 ./ max(beta1, realmin)) .* ...
+                        integrated_arnoldi_residual( ...
+                            H2, hLast2, tauClamped - 0.5 * dt, glX, glW);
+                    nodeErrVec = halfRes1 + remRes2;
+                end
+                nodeErr = max(nodeErrVec);
+                if nodeErr > err
+                    err = nodeErr;
+                end
+                if nodeErr > target && isnan(failTau)
+                    failTau = tauClamped;
+                end
+            end
+            qIdx = qIdx + 1;
+        end
+    end
 
     if err <= target
         isLastStep = (remaining - dt) <= timeEps;
@@ -171,12 +210,26 @@ while remaining > timeEps && nextIdx <= nTimes
             error('sparse_factor_trajectory_action:NoConvergence', ...
                 'Batched step size reached precision floor (dt=%.3e) without meeting tolerance.', dt);
         end
-        dt = dt * max(0.1, 0.8 * (target / err)^(1 / 2));
+        dtNew = dt * max(0.1, 0.8 * (target / err)^(1 / 2));
+        if ~isnan(failTau)
+            dt = min(dtNew, failTau);
+        else
+            dt = dtNew;
+        end
     end
 end
 end
 
-function [Vbasis, H, beta, totalMatvecs, maxK, hasResidual] = batched_arnoldi_basis( ...
+function resInt = integrated_arnoldi_residual(H, hLast, span, glX, glW)
+acc = zeros(1, size(H, 3), 'like', hLast);
+for q = 1:3
+    Eq = batched_expm_pade13((span * glX(q)) * H);
+    acc = acc + (span * glW(q)) * reshape(abs(Eq(end, 1, :)), 1, []);
+end
+resInt = hLast .* acc;
+end
+
+function [Vbasis, H, beta, totalMatvecs, maxK, hasResidual, hLast] = batched_arnoldi_basis( ...
     Bt, X, krylovDim)
 [m, p] = size(X);
 kmax = min(krylovDim, m);
@@ -188,6 +241,7 @@ kUsed(alive) = kmax;
 totalMatvecs = 0;
 maxK = 0;
 hasResidual = false;
+hLast = zeros(1, p, 'like', X);
 
 Vbasis = zeros(m, kmax, p, 'like', X);
 H = zeros(kmax, kmax, p, 'like', X);
@@ -240,6 +294,9 @@ for j = 1:kmax
         kUsed(broken) = j;
         alive(broken) = false;
         allAlive = false;
+    end
+    if j == kmax
+        hLast(alive) = wnVec(alive);
     end
     if j < kmax
         if ~any(alive)

@@ -43,12 +43,14 @@ end
 eulerMaxErr = zeros(nSteps, 1);
 midMaxErr = zeros(nSteps, 1);
 midMinEig = inf(nSteps, 1);
+midPosMinEig = inf(nSteps, 1);
 
 for sIdx = 1:nSteps
     h = taus(sIdx);
     worstEuler = 0;
     worstMid = 0;
     minEigStep = inf;
+    posMinEigStep = inf;
     for gIdx = 1:nGam
         prob = probs{gIdx};
         ref = exactRefs{gIdx};
@@ -57,10 +59,12 @@ for sIdx = 1:nSteps
         worstEuler = max(worstEuler, cell_error(solEuler.P, ref.P));
         worstMid = max(worstMid, cell_error(solMid.P, ref.P));
         minEigStep = min(minEigStep, min(solMid.minEig));
+        posMinEigStep = min(posMinEigStep, min(solMid.minEig(2:end)));
     end
     eulerMaxErr(sIdx) = worstEuler;
     midMaxErr(sIdx) = worstMid;
     midMinEig(sIdx) = minEigStep;
+    midPosMinEig(sIdx) = posMinEigStep;
 end
 
 eulerOrder = NaN(nSteps, 1);
@@ -71,9 +75,10 @@ for sIdx = 2:nSteps
 end
 
 tbl = table(stepsList(:), taus(:), eulerMaxErr, eulerOrder, ...
-    midMaxErr, midOrder, midMinEig, ...
+    midMaxErr, midOrder, midMinEig, midPosMinEig, ...
     'VariableNames', {'steps', 'tau', 'euler_max_err', 'euler_order', ...
-    'midpoint_max_err', 'midpoint_order', 'midpoint_min_eig'});
+    'midpoint_max_err', 'midpoint_order', 'midpoint_min_eig', ...
+    'midpoint_pos_time_min_eig'});
 
 outDir = fullfile(root, '03_Data');
 if ~exist(outDir, 'dir')

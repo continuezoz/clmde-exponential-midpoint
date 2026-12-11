@@ -455,6 +455,15 @@ assert(norm(DxTest(interiorMask, :) * yTest, inf) < 1e-12);
 assert(norm(DyTest(interiorMask, :) * yTest - 1, inf) < 1e-12);
 assert(norm(DyTest(interiorMask, :) * xTest, inf) < 1e-12);
 
+assert(cell_error({zeros(2)}, {zeros(2)}) == 0);
+assert(abs(cell_error({[3, 4; 0, 0]}, {zeros(2)}) - 5) < 1e-14);
+
+BNode = -100 * eye(3) + diag([100, 100], -1);
+[blksNode, ~] = sparse_factor_trajectory_action(BNode, [0.01, 1], [1; 0; 0], ...
+    struct('tol', 1e-4, 'krylovDim', 2, 'initialSteps', 1, 'maxReject', 200));
+expectedNode = expm(0.01 * BNode) * [1; 0; 0];
+assert(norm(blksNode{1} - expectedNode) / norm(expectedNode) < 1e-3);
+
 fprintf('Submission experiment helper tests passed.\n');
 
     function value = counted_output

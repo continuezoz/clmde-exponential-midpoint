@@ -9,7 +9,7 @@ if nargin < 1 || isempty(root)
     root = fileparts(fileparts(mfilename('fullpath')));
 end
 root = string(root);
-fprintf('Sweeping matched-accuracy global Arnoldi configurations (Table 2)...\n');
+fprintf('Sweeping matched-accuracy global Arnoldi configurations (Table 1)...\n');
 
 sizes = [200, 500];
 N = 3;
@@ -50,6 +50,7 @@ for sIdx = 1:numel(sizes)
             records(idx).cpu_minimum = NaN;
             records(idx).cpu_maximum = NaN;
             records(idx).cpu_samples = "";
+            records(idx).global_min_eig = NaN;
 
             try
                 t0 = tic;
@@ -116,6 +117,7 @@ for sIdx = 1:numel(sizes)
         records(rIdx).matvecs = out.stats.matvecs;
         records(rIdx).accepted_steps = out.stats.acceptedSteps;
         records(rIdx).rejected_steps = out.stats.rejectedSteps;
+        records(rIdx).global_min_eig = min_cell_eig(out.P);
         fprintf('  Timed m=%d kd=%d tol=%.1e: med=%.3fs, err=%.3e\n', ...
             m, records(rIdx).krylov_dim, records(rIdx).tol, ...
             timing.median, relErr);
@@ -133,7 +135,7 @@ end
 
 sweepTbl = struct2table(records);
 writetable(sweepTbl, fullfile(root, "03_Data", "sparse_nonnormal_global_sweep.csv"));
-fprintf('Matched global sweep complete. Regenerating Table 2 / Fig. 4...\n');
+fprintf('Matched global sweep complete. Regenerating Table 1...\n');
 assemble_sparse_nonnormal_results(root);
 end
 

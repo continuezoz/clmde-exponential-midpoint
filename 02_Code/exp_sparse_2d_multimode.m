@@ -1,6 +1,6 @@
 function Tbl = exp_sparse_2d_multimode(root, writeStrangPartA)
 %EXP_SPARSE_2D_MULTIMODE Run 2D multi-mode sparse low-rank scaling benchmark.
-%   When WRITESTRANGPARTA is true, Table 3 and Table 4 Part A are measured
+%   When WRITESTRANGPARTA is true, Table 2 and Table 3 Part A are measured
 %   in the same loop and share the exact midpoint timings and errors.
 
 if nargin < 1 || isempty(root)

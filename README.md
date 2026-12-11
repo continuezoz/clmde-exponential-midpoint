@@ -51,12 +51,14 @@ plot_pde_control_screening(pwd);            % Figure 3
 | Section 5.1, Figure 1 (Strang splitting vs. midpoint) | `exp_splitting_comparison(pwd)` | `splitting_comparison.csv`, `splitting_comparison.pdf` |
 | Section 5.1 (2x2 defective nonnormal stiffness sweep) | `exp_nonnormal_stiff_convergence(pwd)` | `nonnormal_stiff_convergence.csv` |
 | Section 5.2, Figure 2 (Low-rank convergence & defect sensitivity) | `exp_lowrank_midpoint_convergence(pwd)` | `lowrank_midpoint_raw.csv`, `lowrank_defect_sensitivity.csv`, `lowrank_midpoint_convergence.pdf` |
-| Section 5.3, Table 1 (1D sparse nonnormal scaling) | `exp_sparse_nonnormal_matched_global(pwd)` + `assemble_sparse_nonnormal_results(pwd)` (or `benchmark_sparse_nonnormal_case` for individual cases) | `sparse_nonnormal_raw.csv`, `sparse_nonnormal_global_sweep.csv` |
+| Section 5.3, Table 1 (1D sparse nonnormal scaling) | `exp_sparse_nonnormal_matched_global(pwd)` + `assemble_sparse_nonnormal_results(pwd)` (reuses cached `03_Data/sparse_cases/*.csv` and `reference_*.mat`; for full from-scratch reproduction run `calibrate_sparse_nonnormal_benchmark`, generate `.mat` references, and invoke `benchmark_sparse_nonnormal_case` per case under the external `610` s timeout limit for `m=500` `expmv`) | `sparse_nonnormal_raw.csv`, `sparse_nonnormal_global_sweep.csv` |
 | Section 5.3, Table 2 & Table 3 (2D 6-mode scaling & Strang comparison) | `exp_sparse_2d_strang_comparison(pwd)` | `sparse_2d_multimode_raw.csv`, `sparse_2d_strang_comparison.csv`, `sparse_2d_stiff_strang_comparison.csv` |
 | Section 5.3 (`c2 = 1` vs. `c2 = 1/2` comparison) | `exp_sparse_c2_comparison(pwd)` | `sparse_c2_comparison.csv` |
 | Section 5.4, Figure 3 (2D switched PDE gain screening & global cross-check) | `exp_pde_control_screening(pwd)`, `exp_pde_control_crosscheck(pwd)`, `plot_pde_control_screening(pwd)` | `pde_control_screening_raw.csv`, `pde_control_sector_certificate.csv`, `pde_control_global_crosscheck.csv`, `control_screening.pdf` |
 
 ### Full Experiment Suite
+
+Note: `run_all_experiments` reuses cached per-case CSVs and `.mat` references in `03_Data/sparse_cases/` for Table 1 (rerunning the matched global sweep via `exp_sparse_nonnormal_matched_global`); to regenerate all Table 1 cases from scratch, run `calibrate_sparse_nonnormal_benchmark` and `benchmark_sparse_nonnormal_case` per case (applying an external `610` s case-process timeout for `m=500` `expmv`).
 
 ```matlab
 addpath('02_Code');

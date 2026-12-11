@@ -34,8 +34,8 @@ hold on;
 semilogy(1:nCand, T.error_midpoint(order), '-s', 'LineWidth', 1.3, 'MarkerSize', 5);
 grid on;
 xlabel('candidate rank by cost');
-ylabel('absolute cost error');
-title('(b) Cost error by candidate rank', 'FontWeight', 'normal');
+ylabel('absolute cost discrepancy');
+title('(b) Cost discrepancy by candidate rank', 'FontWeight', 'normal');
 legend({'low-rank Euler', 'low-rank midpoint'}, 'Location', 'northwest', 'FontSize', 7.0);
 
 apply_figure_style(fig, 'two-square');

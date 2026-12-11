@@ -1,7 +1,7 @@
 function [tblA, tblB] = exp_sparse_2d_strang_comparison(root)
 %EXP_SPARSE_2D_STRANG_COMPARISON Compare low-rank midpoint vs. low-rank Strang.
 %   Part A runs exp_sparse_2d_multimode(root, true) in the same session so
-%   Table 3 and Table 4 Part A share exact midpoint timings and errors.
+%   Table 2 and Table 3 Part A share exact midpoint timings and errors.
 %   Part B tests a stiff-contrast 2D six-mode problem (fast strongly damped
 %   even modes with zero source coupled to slow odd modes, T=0.4, 4*Pi)
 %   that triggers Proposition 3.11 Strang order reduction in factored form.
@@ -12,7 +12,7 @@ end
 root = string(root);
 fprintf('Running 2D six-mode low-rank Strang vs. midpoint comparison...\n');
 
-%% Part A: Table 3 problem (mild stiffness contrast, N=6 tridiagonal chain)
+%% Part A: Table 2 problem (mild stiffness contrast, N=6 tridiagonal chain)
 exp_sparse_2d_multimode(char(root), true);
 tblA = readtable(fullfile(root, "03_Data", "sparse_2d_strang_comparison.csv"), ...
     "TextType", "string");
