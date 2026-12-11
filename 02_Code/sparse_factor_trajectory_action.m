@@ -125,9 +125,15 @@ while remaining > timeEps && nextIdx <= nTimes
     if err <= target && (any(hLast1 > 0) || any(hLast2 > 0))
         glX = [0.5 - sqrt(15) / 10, 0.5, 0.5 + sqrt(15) / 10];
         glW = [5 / 18, 8 / 18, 5 / 18];
+        halfRes1 = integrated_arnoldi_residual( ...
+            H1, hLast1, 0.5 * dt, glX, glW);
+        endResVec = halfRes1 + (beta2 ./ max(beta1, realmin)) .* ...
+            integrated_arnoldi_residual(H2, hLast2, 0.5 * dt, glX, glW);
+        endRes = max(endResVec);
+        if endRes > err
+            err = endRes;
+        end
         isLastCheck = (remaining - dt) <= timeEps;
-        hasHalfRes1 = false;
-        halfRes1 = [];
         qIdx = nextIdx;
         while qIdx <= nTimes && ...
                 (isLastCheck || sortedTimes(qIdx) <= tCur + dt + timeEps)
@@ -138,11 +144,6 @@ while remaining > timeEps && nextIdx <= nTimes
                     nodeErrVec = integrated_arnoldi_residual( ...
                         H1, hLast1, tauClamped, glX, glW);
                 else
-                    if ~hasHalfRes1
-                        halfRes1 = integrated_arnoldi_residual( ...
-                            H1, hLast1, 0.5 * dt, glX, glW);
-                        hasHalfRes1 = true;
-                    end
                     remRes2 = (beta2 ./ max(beta1, realmin)) .* ...
                         integrated_arnoldi_residual( ...
                             H2, hLast2, tauClamped - 0.5 * dt, glX, glW);
@@ -221,12 +222,19 @@ end
 end
 
 function resInt = integrated_arnoldi_residual(H, hLast, span, glX, glW)
-acc = zeros(1, size(H, 3), 'like', hLast);
+k = size(H, 1);
+p = size(H, 3);
+acc = zeros(1, p, 'like', hLast);
 for q = 1:3
     Eq = batched_expm_pade13((span * glX(q)) * H);
     acc = acc + (span * glW(q)) * reshape(abs(Eq(end, 1, :)), 1, []);
 end
-resInt = hLast .* acc;
+Haug = zeros(k + 1, k + 1, p, 'like', H);
+Haug(1:k, 1:k, :) = span * H;
+Haug(1, k + 1, :) = span;
+Eaug = batched_expm_pade13(Haug);
+phi1Int = reshape(abs(Eaug(k, k + 1, :)), 1, []);
+resInt = hLast .* max(acc, phi1Int);
 end
 
 function [Vbasis, H, beta, totalMatvecs, maxK, hasResidual, hLast] = batched_arnoldi_basis( ...

@@ -464,6 +464,21 @@ BNode = -100 * eye(3) + diag([100, 100], -1);
 expectedNode = expm(0.01 * BNode) * [1; 0; 0];
 assert(norm(blksNode{1} - expectedNode) / norm(expectedNode) < 1e-3);
 
+BStiff = [-1e4, 0, 0; 1e4, -1e4, 0; 0, 100, -1];
+[blksStiff, ~] = sparse_factor_trajectory_action(BStiff, [0.25, 1], [1; 0; 0], ...
+    struct('tol', 1e-4, 'krylovDim', 2, 'initialSteps', 1, 'maxReject', 200));
+expStiff1 = expm(0.25 * BStiff) * [1; 0; 0];
+expStiff2 = expm(1.0 * BStiff) * [1; 0; 0];
+assert(norm(blksStiff{1} - expStiff1) / norm(expStiff1) < 5e-2);
+assert(norm(blksStiff{2} - expStiff2) / norm(expStiff2) < 5e-2);
+[blksStiffFine, ~] = sparse_factor_trajectory_action(BStiff, [0.25, 1], [1; 0; 0], ...
+    struct('tol', 1e-6, 'krylovDim', 2, 'initialSteps', 1, 'maxReject', 200));
+assert(norm(blksStiffFine{1} - expStiff1) / norm(expStiff1) < 5e-3);
+assert(norm(blksStiffFine{2} - expStiff2) / norm(expStiff2) < 5e-3);
+[blksEndOnly, ~] = sparse_factor_trajectory_action(BStiff, 1, [1; 0; 0], ...
+    struct('tol', 1e-4, 'krylovDim', 2, 'initialSteps', 1, 'maxReject', 200));
+assert(norm(blksEndOnly{1} - expStiff2) / norm(expStiff2) < 5e-2);
+
 fprintf('Submission experiment helper tests passed.\n');
 
     function value = counted_output
